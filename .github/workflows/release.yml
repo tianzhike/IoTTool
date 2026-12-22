@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish Windows x64 app
+        shell: pwsh
+        run: |
+          $publishPath = Join-Path $env:RUNNER_TEMP "IoTWorkbench-publish"
+          dotnet publish src/IoTWorkbench.App/IoTWorkbench.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false --output $publishPath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $releasePath = Join-Path $env:RUNNER_TEMP "IoTWorkbench-release"
+          New-Item -ItemType Directory -Path $releasePath -Force | Out-Null
+          $zipPath = Join-Path $releasePath "IoTWorkbench-win-x64-$env:GITHUB_REF_NAME.zip"
+          Compress-Archive -Path (Join-Path $publishPath "*") -DestinationPath $zipPath -CompressionLevel Optimal
+          "RELEASE_ASSET=$zipPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $releaseNotes = "Windows x64 self-contained build. Unzip and run IoTWorkbench.exe. Includes Modbus, Siemens S7, Mitsubishi MC, Omron FINS, Allen-Bradley (IoTClient Beta), MQTT, serial/TCP tools, and device simulation."
+          gh release create $env:GITHUB_REF_NAME $env:RELEASE_ASSET --title "IoT 联调中心 $env:GITHUB_REF_NAME" --notes $releaseNotes
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

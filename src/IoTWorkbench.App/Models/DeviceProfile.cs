@@ -12,7 +12,8 @@ public enum DeviceProtocol
     ModbusRtuOverTcp,
     SiemensS7,
     MitsubishiMc,
-    OmronFins
+    OmronFins,
+    AllenBradley
 }
 
 public enum TagDataType
@@ -65,6 +66,7 @@ public sealed class DeviceProfile : INotifyPropertyChanged
         DeviceProtocol.SiemensS7 => "西门子 S7",
         DeviceProtocol.MitsubishiMc => "三菱 MC",
         DeviceProtocol.OmronFins => "欧姆龙 FINS",
+        DeviceProtocol.AllenBradley => "Allen-Bradley",
         _ => Protocol.ToString()
     };
 

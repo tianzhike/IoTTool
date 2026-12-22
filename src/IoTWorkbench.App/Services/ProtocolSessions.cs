@@ -38,6 +38,7 @@ public static class ProtocolSessionFactory
                 profile.Slot, profile.Rack, profile.Timeout)),
             DeviceProtocol.MitsubishiMc => new PlcSession(new MitsubishiClient(MitsubishiVersion.Qna_3E, profile.Host, profile.Port, profile.Timeout)),
             DeviceProtocol.OmronFins => new PlcSession(new OmronFinsClient(profile.Host, profile.Port, profile.Timeout)),
+            DeviceProtocol.AllenBradley => new PlcSession(new AllenBradleyClient(profile.Host, profile.Port, profile.Slot, profile.Timeout)),
             _ => throw new ArgumentOutOfRangeException()
         };
     }

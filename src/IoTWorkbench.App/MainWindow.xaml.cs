@@ -97,6 +97,21 @@ public partial class MainWindow : Window
 
     private static int ReadInt(string text, int fallback) => int.TryParse(text, out var value) ? value : fallback;
 
+    private void ProtocolBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (PortBox is null || ProtocolBox.SelectedItem is not DeviceProtocol protocol) return;
+        if (protocol == DeviceProtocol.AllenBradley && (PortBox.Text == "502" || PortBox.Text == "102")) PortBox.Text = "44818";
+        else if (protocol != DeviceProtocol.AllenBradley && PortBox.Text == "44818") PortBox.Text = "502";
+    }
+
+    private void PlcProtocolBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (PlcPortBox is null) return;
+        var label = (PlcProtocolBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        if (label == "Allen-Bradley" && (PlcPortBox.Text == "102" || PlcPortBox.Text == "502")) PlcPortBox.Text = "44818";
+        else if (label != "Allen-Bradley" && PlcPortBox.Text == "44818") PlcPortBox.Text = label == "Siemens S7" ? "102" : "502";
+    }
+
     private async void ConnectButton_Click(object sender, RoutedEventArgs e)
     {
         if (DeviceList.SelectedItem is not DeviceProfile device) return;
@@ -279,7 +294,7 @@ public partial class MainWindow : Window
     private DeviceProtocol SelectedPlcProtocol()
     {
         var label = (PlcProtocolBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-        return label switch { "Mitsubishi MC" => DeviceProtocol.MitsubishiMc, "Omron FINS" => DeviceProtocol.OmronFins, _ => DeviceProtocol.SiemensS7 };
+        return label switch { "Mitsubishi MC" => DeviceProtocol.MitsubishiMc, "Omron FINS" => DeviceProtocol.OmronFins, "Allen-Bradley" => DeviceProtocol.AllenBradley, _ => DeviceProtocol.SiemensS7 };
     }
 
     private TagDataType SelectedPlcDataType()
@@ -296,7 +311,7 @@ public partial class MainWindow : Window
             _plcPageProfile = new DeviceProfile
             {
                 Name = "PLC 调试会话", Protocol = SelectedPlcProtocol(), Host = PlcHostBox.Text.Trim(),
-                Port = ReadInt(PlcPortBox.Text, 102), Timeout = ReadInt(PlcTimeoutBox.Text, 2000),
+                Port = ReadInt(PlcPortBox.Text, SelectedPlcProtocol() == DeviceProtocol.AllenBradley ? 44818 : 102), Timeout = ReadInt(PlcTimeoutBox.Text, 2000),
                 Rack = (byte)Math.Clamp(ReadInt(PlcRackBox.Text, 0), 0, 7), Slot = (byte)Math.Clamp(ReadInt(PlcSlotBox.Text, 1), 0, 31)
             };
             _plcPageSession = ProtocolSessionFactory.Create(_plcPageProfile);

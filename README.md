@@ -2,10 +2,12 @@
 
 一个基于 .NET 8 和 WPF 的 Windows 桌面工具，用于设备连接、协议调试、报文查看和设备模拟。
 
+![IoT 联调中心软件界面](docs/images/iot-workbench.png)
+
 ## 功能
 
 - Modbus TCP、Modbus RTU、Modbus RTU over TCP 连接及点位读写。
-- Siemens S7、Mitsubishi MC、Omron FINS PLC 连接及点位读写。
+- Siemens S7、Mitsubishi MC、Omron FINS、Allen-Bradley PLC 连接及点位读写（Allen-Bradley 客户端在 IoTClient 中标注为 Beta）。
 - MQTT Broker 连接、订阅和发布。
 - 设备配置、点位配置、网络设备查询、报文收发和内置模拟设备。
 
