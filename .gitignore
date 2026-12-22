@@ -1,0 +1,23 @@
+# .NET build output
+**/bin/
+**/obj/
+artifacts/
+publish/
+
+# IDE state
+.vs/
+.idea/
+*.user
+*.suo
+
+# Local device and environment configuration
+**/devices.json
+*.local.json
+*.secrets.json
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+Thumbs.db
+Desktop.ini
