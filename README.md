@@ -32,9 +32,17 @@ dotnet build IoTWorkbench.slnx
 
 首次启动时，程序会在应用程序运行目录读配置；没有配置文件时加载内置演示设备。设备配置文件名为 `devices.json`。请勿把包含真实网络拓扑、账号或现场参数的配置提交到公共仓库。
 
-## 依赖
+## 第三方库
 
-直接 NuGet 依赖及许可信息见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。项目自身采用 MIT License，见 [LICENSE](LICENSE)。
+项目使用以下 NuGet 库：
+
+| 库 | 版本 | 用途 | NuGet 地址 | 源码地址 |
+| --- | --- | --- | --- | --- |
+| IoTClient | 1.0.48 | Modbus、PLC 等工业协议通信 | [NuGet](https://www.nuget.org/packages/IoTClient/1.0.48) | [GitHub](https://github.com/zhaopeiym/IoTClient) |
+| MQTTnet | 4.3.7.1207 | MQTT 客户端连接、订阅和发布 | [NuGet](https://www.nuget.org/packages/MQTTnet/4.3.7.1207) | [GitHub](https://github.com/dotnet/MQTTnet) |
+| System.IO.Ports | 10.0.9 | 串口及 RS485 通信支持 | [NuGet](https://www.nuget.org/packages/System.IO.Ports/10.0.9) | [GitHub](https://github.com/dotnet/runtime) |
+
+第三方库的许可信息见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。项目自身采用 MIT License，见 [LICENSE](LICENSE)。
 
 ## 贡献
 
