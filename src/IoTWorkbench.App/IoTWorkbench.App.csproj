@@ -10,6 +10,7 @@
     <AssemblyName>IoTWorkbench</AssemblyName>
     <RootNamespace>IoTWorkbench</RootNamespace>
     <ApplicationIcon>Assets/iot-center-icon.ico</ApplicationIcon>
+    <Version>1.0.1</Version>
   </PropertyGroup>
 
   <ItemGroup>

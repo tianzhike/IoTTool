@@ -21,3 +21,11 @@ publish/
 *.bak
 Thumbs.db
 Desktop.ini
+
+# Test results and coverage
+TestResults/
+**/TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage*

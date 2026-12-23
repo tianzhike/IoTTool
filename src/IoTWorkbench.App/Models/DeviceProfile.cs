@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 namespace IoTWorkbench.Models;
 
@@ -28,6 +29,23 @@ public enum TagDataType
     String
 }
 
+public enum SerialParity
+{
+    None,
+    Even,
+    Odd
+}
+
+public enum SiemensSeries
+{
+    S7_200,
+    S7_200Smart,
+    S7_300,
+    S7_400,
+    S7_1200,
+    S7_1500
+}
+
 public sealed class DeviceProfile : INotifyPropertyChanged
 {
     private string _name = "新设备";
@@ -36,6 +54,9 @@ public sealed class DeviceProfile : INotifyPropertyChanged
     private int _port = 502;
     private string _serialPort = "COM1";
     private int _baudRate = 9600;
+    private int _dataBits = 8;
+    private SerialParity _parity = SerialParity.None;
+    private SiemensSeries _siemensSeries = SiemensSeries.S7_1200;
     private byte _station = 1;
     private int _timeout = 1500;
     private byte _rack;
@@ -51,13 +72,20 @@ public sealed class DeviceProfile : INotifyPropertyChanged
     public int Port { get => _port; set => Set(ref _port, value); }
     public string SerialPort { get => _serialPort; set => Set(ref _serialPort, value); }
     public int BaudRate { get => _baudRate; set => Set(ref _baudRate, value); }
+    public int DataBits { get => _dataBits; set => Set(ref _dataBits, value); }
+    public SerialParity Parity { get => _parity; set => Set(ref _parity, value); }
+    public SiemensSeries SiemensSeries { get => _siemensSeries; set => Set(ref _siemensSeries, value); }
     public byte Station { get => _station; set => Set(ref _station, value); }
     public int Timeout { get => _timeout; set => Set(ref _timeout, value); }
     public byte Rack { get => _rack; set => Set(ref _rack, value); }
     public byte Slot { get => _slot; set => Set(ref _slot, value); }
+
+    [JsonIgnore]
     public bool IsConnected { get => _isConnected; set => Set(ref _isConnected, value); }
 
-    public string ProtocolLabel => Protocol switch
+    public string ProtocolLabel => GetProtocolLabel(Protocol);
+
+    public static string GetProtocolLabel(DeviceProtocol protocol) => protocol switch
     {
         DeviceProtocol.Simulation => "模拟设备",
         DeviceProtocol.ModbusTcp => "Modbus TCP",
@@ -67,7 +95,7 @@ public sealed class DeviceProfile : INotifyPropertyChanged
         DeviceProtocol.MitsubishiMc => "三菱 MC",
         DeviceProtocol.OmronFins => "欧姆龙 FINS",
         DeviceProtocol.AllenBradley => "Allen-Bradley",
-        _ => Protocol.ToString()
+        _ => protocol.ToString()
     };
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -100,12 +128,17 @@ public sealed class TagPoint : INotifyPropertyChanged
     public TagDataType DataType { get => _dataType; set => Set(ref _dataType, value); }
     public byte FunctionCode { get => _functionCode; set => Set(ref _functionCode, value); }
     public byte Station { get => _station; set => Set(ref _station, value); }
-    public int Length { get => _length; set => Set(ref _length, value); }
+    public int Length { get => _length; set => Set(ref _length, Math.Max(1, value)); }
     public bool PollEnabled { get => _pollEnabled; set => Set(ref _pollEnabled, value); }
+
+    [JsonIgnore]
     public string Value { get => _value; set => Set(ref _value, value); }
+    [JsonIgnore]
     public string Quality { get => _quality; set => Set(ref _quality, value); }
     public string WriteValue { get => _writeValue; set => Set(ref _writeValue, value); }
+    [JsonIgnore]
     public DateTime? LastUpdated { get => _lastUpdated; set => Set(ref _lastUpdated, value); }
+    [JsonIgnore]
     public string UpdatedText => LastUpdated?.ToString("HH:mm:ss.fff") ?? "—";
 
     public event PropertyChangedEventHandler? PropertyChanged;
